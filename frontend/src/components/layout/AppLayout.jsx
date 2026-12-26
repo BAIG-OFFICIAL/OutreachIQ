@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiBarChart2,
   FiChevronDown,
@@ -32,6 +32,7 @@ const NAV_ITEMS = [
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoutError, setLogoutError] = useState('');
@@ -54,6 +55,10 @@ export default function AppLayout() {
       setLogoutError(error.message);
     }
   };
+
+  const currentPage = NAV_ITEMS.find(({ to, end }) => (
+    end ? location.pathname === to : location.pathname === to || location.pathname.startsWith(`${to}/`)
+  ));
 
   return (
     <div className="app-shell">
@@ -133,9 +138,10 @@ export default function AppLayout() {
           <div className="breadcrumb">
             <span>{user?.organization?.name || 'Workspace'}</span>
             <span className="breadcrumb-divider">/</span>
-            <span className="breadcrumb-current">Outreach</span>
+            <span className="breadcrumb-current">{currentPage?.label || 'Workspace'}</span>
           </div>
           <div className="topbar-right">
+            <span className="topbar-preview-label">Preview mode</span>
             <span className="topbar-user">{(user?.name || 'U').charAt(0).toUpperCase()}</span>
           </div>
         </header>

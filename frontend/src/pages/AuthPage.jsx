@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { FiArrowRight, FiCommand, FiInfo } from 'react-icons/fi';
+import { FiArrowRight, FiCommand } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import Notice from '../components/common/Notice';
 
@@ -39,7 +39,6 @@ export default function AuthPage() {
         </div>
         <div className="auth-visual-art" aria-hidden="true">
           <div className="auth-art-orbit" />
-          <div className="auth-art-card"><FiCommand /><span>Thoughtful outreach</span><b>● ● ●</b></div>
           <span className="auth-art-point point-a" />
           <span className="auth-art-point point-b" />
         </div>
@@ -69,11 +68,6 @@ export default function AuthPage() {
             {submitting ? 'Please wait…' : 'Continue to preview'}
             {!submitting && <FiArrowRight aria-hidden="true" />}
           </button>
-
-          <div className="auth-security">
-            <FiInfo aria-hidden="true" />
-            Preview data stays in memory and resets when you refresh.
-          </div>
         </div>
       </section>
     </main>
