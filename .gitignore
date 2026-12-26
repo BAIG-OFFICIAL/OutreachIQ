@@ -1,0 +1,12 @@
+# Node
+node_modules/
+frontend/dist/
+npm-debug.log
+yarn-error.log
+
+# Local environment files
+.env
+
+# OS
+.DS_Store
+Thumbs.db
