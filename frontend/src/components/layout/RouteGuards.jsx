@@ -11,5 +11,5 @@ export function RequireAuth() {
 export function PublicOnly() {
   const { user, ready } = useAuth();
   if (!ready) return <LoadingState label="Connecting to OutreachIQ…" />;
-  return user ? <Navigate replace to="/" /> : <Outlet />;
+  return user ? <Navigate replace to="/dashboard" /> : <Outlet />;
 }

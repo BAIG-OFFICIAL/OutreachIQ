@@ -2,57 +2,55 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import api from '../api';
 
 const AuthContext = createContext(null);
-
-function messageFrom(error) {
-  return error?.response?.data?.error || error?.message || 'Unable to open the preview.';
-}
+const AUTH_STORAGE_KEY = 'outreachiq-demo-auth';
+const DEMO_EMAIL = 'abc@abc.com';
+const DEMO_PASSWORD = 'abc@12345';
+const DEMO_USER = {
+  name: 'Demo User',
+  email: DEMO_EMAIL,
+  role: 'owner',
+  organization: { name: 'OutreachIQ Demo' },
+};
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
-  const [connectionError, setConnectionError] = useState('');
 
   const refreshSession = useCallback(async () => {
-    try {
-      const { data } = await api.get('/auth/session');
-      setUser(data.authenticated ? data.user : null);
-      setConnectionError('');
-    } catch (error) {
-      setUser(null);
-      setConnectionError(messageFrom(error));
-    } finally {
-      setReady(true);
-    }
+    const savedSession = window.localStorage.getItem(AUTH_STORAGE_KEY);
+    if (savedSession === 'authenticated') await api.post('/auth/login');
+    setUser(savedSession === 'authenticated' ? DEMO_USER : null);
+    setReady(true);
   }, []);
 
   useEffect(() => {
     refreshSession();
   }, [refreshSession]);
 
-  const login = useCallback(async () => {
-    try {
-      const { data } = await api.post('/auth/login');
-      setUser(data.user);
-      setConnectionError('');
-      return data.user;
-    } catch (error) {
-      throw new Error(messageFrom(error));
+  const login = useCallback(async (email, password) => {
+    const normalizedEmail = String(email || '').trim().toLowerCase();
+    if (normalizedEmail !== DEMO_EMAIL || password !== DEMO_PASSWORD) {
+      throw new Error('The email or password is incorrect.');
     }
+    await api.post('/auth/login');
+    window.localStorage.setItem(AUTH_STORAGE_KEY, 'authenticated');
+    setUser(DEMO_USER);
+    return DEMO_USER;
   }, []);
 
   const logout = useCallback(async () => {
     await api.post('/auth/logout');
+    window.localStorage.removeItem(AUTH_STORAGE_KEY);
     setUser(null);
   }, []);
 
   const value = useMemo(() => ({
     user,
     ready,
-    connectionError,
     login,
     logout,
     refreshSession,
-  }), [user, ready, connectionError, login, logout, refreshSession]);
+  }), [user, ready, login, logout, refreshSession]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
