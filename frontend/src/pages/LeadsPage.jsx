@@ -1,6 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { FiPlus, FiSearch, FiUploadCloud, FiUsers } from 'react-icons/fi';
+import {
+  FiCheckCircle,
+  FiClock,
+  FiMail,
+  FiPlus,
+  FiSearch,
+  FiUploadCloud,
+  FiUsers,
+} from 'react-icons/fi';
 import api from '../api';
 import EmptyState from '../components/common/EmptyState';
 import LoadingState from '../components/common/LoadingState';
@@ -21,12 +29,21 @@ const EMPTY_FORM = {
   campaign_id: '',
 };
 
+const STATUS_FILTERS = [
+  { value: 'all', label: 'All leads' },
+  { value: 'new', label: 'New' },
+  { value: 'contacted', label: 'Contacted' },
+  { value: 'interested', label: 'Interested' },
+  { value: 'follow_up_required', label: 'Follow-up' },
+];
+
 export default function LeadsPage() {
   const [searchParams] = useSearchParams();
   const [leads, setLeads] = useState([]);
   const [campaigns, setCampaigns] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [showForm, setShowForm] = useState(searchParams.get('add') === '1');
   const [file, setFile] = useState(null);
   const [importCampaignId, setImportCampaignId] = useState('');
@@ -54,10 +71,21 @@ export default function LeadsPage() {
 
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
-    return leads.filter((lead) => !needle || [
-      lead.name, lead.email, lead.company, lead.industry, lead.location, lead.status,
-    ].some((value) => String(value || '').toLowerCase().includes(needle)));
-  }, [leads, search]);
+    return leads.filter((lead) => {
+      const statusMatches = statusFilter === 'all' || lead.status === statusFilter;
+      const searchMatches = !needle || [
+        lead.name, lead.email, lead.company, lead.industry, lead.location, lead.status,
+      ].some((value) => String(value || '').toLowerCase().includes(needle));
+      return statusMatches && searchMatches;
+    });
+  }, [leads, search, statusFilter]);
+
+  const summary = useMemo(() => ({
+    total: leads.length,
+    new: leads.filter((lead) => lead.status === 'new').length,
+    contacted: leads.filter((lead) => lead.status === 'contacted').length,
+    interested: leads.filter((lead) => lead.status === 'interested').length,
+  }), [leads]);
 
   const setField = (key) => (event) => {
     setForm((previous) => ({ ...previous, [key]: event.target.value }));
@@ -126,6 +154,25 @@ export default function LeadsPage() {
       />
       <Notice notice={notice} onDismiss={() => setNotice(null)} />
 
+      <section className="lead-summary-grid" aria-label="Lead summary">
+        <article>
+          <span className="lead-summary-icon violet"><FiUsers /></span>
+          <div><span>Total leads</span><strong>{summary.total}</strong><small>In this workspace</small></div>
+        </article>
+        <article>
+          <span className="lead-summary-icon blue"><FiClock /></span>
+          <div><span>New leads</span><strong>{summary.new}</strong><small>Ready to review</small></div>
+        </article>
+        <article>
+          <span className="lead-summary-icon green"><FiMail /></span>
+          <div><span>Contacted</span><strong>{summary.contacted}</strong><small>Outreach started</small></div>
+        </article>
+        <article>
+          <span className="lead-summary-icon amber"><FiCheckCircle /></span>
+          <div><span>Interested</span><strong>{summary.interested}</strong><small>Positive replies</small></div>
+        </article>
+      </section>
+
       {showForm && (
         <section className="panel lead-form-panel">
           <div className="panel-heading">
@@ -183,13 +230,26 @@ export default function LeadsPage() {
             <input aria-label="Search leads" onChange={(event) => setSearch(event.target.value)} placeholder="Search name, company, industry…" value={search} />
           </label>
         </div>
+        <div className="lead-filter-row" aria-label="Filter leads by status">
+          {STATUS_FILTERS.map((filter) => (
+            <button
+              className={statusFilter === filter.value ? 'active' : ''}
+              key={filter.value}
+              onClick={() => setStatusFilter(filter.value)}
+              type="button"
+            >
+              {filter.label}
+              {filter.value === 'all' && <span>{leads.length}</span>}
+            </button>
+          ))}
+        </div>
         {loading ? <LoadingState label="Loading organization leads…" /> : filtered.length ? (
           <LeadTable leads={filtered} onStatusChange={updateStatus} />
         ) : (
           <EmptyState
             icon={FiUsers}
-            title={search ? 'No matching leads' : 'Your lead list is ready'}
-            description={search ? 'Try another search term.' : 'Add a contact or import your first CSV list.'}
+            title={search || statusFilter !== 'all' ? 'No matching leads' : 'Your lead list is ready'}
+            description={search || statusFilter !== 'all' ? 'Try another search term or status.' : 'Add a contact or import your first CSV list.'}
             action={!search && <button className="button button-outline" onClick={() => setShowForm(true)} type="button"><FiPlus /> Add first lead</button>}
           />
         )}

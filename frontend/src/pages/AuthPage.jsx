@@ -1,73 +1,106 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { FiArrowRight, FiCommand } from 'react-icons/fi';
+import { FiArrowRight, FiCommand, FiEye, FiEyeOff, FiLock, FiMail } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
-import Notice from '../components/common/Notice';
+import '../styles/AuthPage.css';
 
 export default function AuthPage() {
-  const { user, ready, connectionError, login } = useAuth();
+  const { user, ready, login } = useAuth();
   const navigate = useNavigate();
-  const [notice, setNotice] = useState(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  if (ready && user) return <Navigate replace to="/" />;
+  if (ready && user) return <Navigate replace to="/dashboard" />;
 
-  const continueToPreview = async () => {
-    setNotice(null);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError('');
     setSubmitting(true);
     try {
-      await login();
-      navigate('/', { replace: true });
+      await login(email, password);
+      navigate('/dashboard', { replace: true });
     } catch (error) {
-      setNotice({ type: 'error', text: error.message });
+      setError(error.message);
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <main className="auth-page">
-      <section className="auth-visual">
-        <Link className="auth-brand" to="/login">
+    <main className="auth-shell">
+      <section className="auth-story">
+        <Link className="auth-brand" to="/">
           <span className="brand-mark"><FiCommand /></span>
           <span className="brand-name">Outreach<span>IQ</span></span>
         </Link>
-        <div className="auth-visual-copy">
-          <span className="eyebrow">YOUR OUTREACH WORKSPACE</span>
-          <h1>Better conversations<br />start with better context.</h1>
-          <p>Bring your leads, campaigns, and outreach workflows together in one workspace.</p>
+        <div className="auth-story-copy">
+          <span className="eyebrow">WELCOME BACK</span>
+          <h1>Turn every lead into a better conversation.</h1>
+          <p>Manage leads, campaigns, drafts, follow-ups, replies and analytics from one calm workspace.</p>
         </div>
-        <div className="auth-visual-art" aria-hidden="true">
-          <div className="auth-art-orbit" />
-          <span className="auth-art-point point-a" />
-          <span className="auth-art-point point-b" />
+        <div className="auth-story-orbit" aria-hidden="true">
+          <span /><span /><span />
         </div>
-        <span className="auth-visual-footer">A smarter way to build customer relationships.</span>
+        <span className="auth-story-footer">A smarter way to build customer relationships.</span>
       </section>
 
-      <section className="auth-form-side">
-        <div className="auth-form-wrap">
-          <div className="auth-mobile-brand">
+      <section className="auth-panel">
+        <div className="auth-panel-inner">
+          <Link className="auth-mobile-brand" to="/">
             <span className="brand-mark"><FiCommand /></span>
             <span className="brand-name">Outreach<span>IQ</span></span>
+          </Link>
+          <span className="eyebrow">SIGN IN</span>
+          <h2>Open your workspace</h2>
+          <p className="auth-description">Use the demo credentials shown below to enter the frontend preview.</p>
+          <div className="demo-credentials">
+            <span><FiMail /> abc@abc.com</span>
+            <span><FiLock /> abc@12345</span>
           </div>
-          <span className="eyebrow">LOCAL PREVIEW</span>
-          <h2>Open the local workspace</h2>
-          <p className="auth-description">
-            Continue to the frontend preview. No account, password, or online service is required.
-          </p>
-
-          <Notice notice={connectionError ? { type: 'error', text: connectionError } : notice} />
-
-          <button
-            className="button button-primary button-full auth-submit"
-            disabled={submitting || !ready}
-            onClick={continueToPreview}
-            type="button"
-          >
-            {submitting ? 'Please wait…' : 'Continue to preview'}
-            {!submitting && <FiArrowRight aria-hidden="true" />}
-          </button>
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <label htmlFor="email">Email address</label>
+            <div className="auth-input">
+              <FiMail aria-hidden="true" />
+              <input
+                autoComplete="email"
+                id="email"
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@example.com"
+                required
+                type="email"
+                value={email}
+              />
+            </div>
+            <label htmlFor="password">Password</label>
+            <div className="auth-input">
+              <FiLock aria-hidden="true" />
+              <input
+                autoComplete="current-password"
+                id="password"
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Enter your password"
+                required
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+              />
+              <button
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                onClick={() => setShowPassword((visible) => !visible)}
+                type="button"
+              >
+                {showPassword ? <FiEyeOff /> : <FiEye />}
+              </button>
+            </div>
+            {error && <p className="auth-error" role="alert">{error}</p>}
+            <button className="button button-primary button-full auth-submit" disabled={submitting || !ready} type="submit">
+              {submitting ? 'Signing in…' : 'Sign in'}
+              {!submitting && <FiArrowRight aria-hidden="true" />}
+            </button>
+          </form>
+          <p className="auth-switch">New to OutreachIQ? <Link to="/signup">Create an account</Link></p>
         </div>
       </section>
     </main>

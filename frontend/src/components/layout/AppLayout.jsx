@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiBarChart2,
+  FiChevronLeft,
+  FiChevronRight,
   FiChevronDown,
   FiClipboard,
   FiCommand,
@@ -19,7 +21,7 @@ import { useAuth } from '../../context/AuthContext';
 import Notice from '../common/Notice';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Overview', icon: FiHome, end: true },
+  { to: '/dashboard', label: 'Overview', icon: FiHome, end: true },
   { to: '/leads', label: 'Leads', icon: FiUsers },
   { to: '/campaigns', label: 'Campaigns', icon: FiCommand },
   { to: '/outreach', label: 'Email studio', icon: FiMail },
@@ -35,6 +37,7 @@ export default function AppLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [logoutError, setLogoutError] = useState('');
 
   useEffect(() => {
@@ -62,7 +65,7 @@ export default function AppLayout() {
 
   return (
     <div className="app-shell">
-      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`}>
+      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''} ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
         <div className="sidebar-brand">
           <span className="brand-mark"><FiCommand /></span>
           <span className="brand-name">Outreach<span>IQ</span></span>
@@ -73,6 +76,16 @@ export default function AppLayout() {
             type="button"
           >
             <FiX />
+          </button>
+          <button
+            aria-label={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+            aria-expanded={!sidebarCollapsed}
+            className="sidebar-collapse"
+            onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
+            title={sidebarCollapsed ? 'Expand navigation' : 'Collapse navigation'}
+            type="button"
+          >
+            {sidebarCollapsed ? <FiChevronRight /> : <FiChevronLeft />}
           </button>
         </div>
 
@@ -123,7 +136,7 @@ export default function AppLayout() {
 
       {menuOpen && <button className="nav-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} type="button" />}
 
-      <main className="main-column">
+      <main className={`main-column ${sidebarCollapsed ? 'main-column-collapsed' : ''}`}>
         <header className="topbar">
           <button
             aria-label="Open navigation"
