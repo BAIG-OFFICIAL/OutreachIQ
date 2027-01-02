@@ -4,7 +4,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const DEMO_PROFILE = {
   name: 'Demo User',
-  email: 'preview@outreachiq.local',
+  email: 'abc@abc.com',
   role: 'owner',
   organization: { name: 'OutreachIQ Demo' },
 };

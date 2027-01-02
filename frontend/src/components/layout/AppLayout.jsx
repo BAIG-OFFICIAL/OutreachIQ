@@ -67,7 +67,9 @@ export default function AppLayout() {
     <div className="app-shell">
       <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''} ${sidebarCollapsed ? 'sidebar-collapsed' : ''}`}>
         <div className="sidebar-brand">
-          <span className="brand-mark"><FiCommand /></span>
+          <span className="brand-mark">
+            <img alt="" className="brand-logo-animation" src="/assets/outreachiq-logo-animation.gif" />
+          </span>
           <span className="brand-name">Outreach<span>IQ</span></span>
           <button
             aria-label="Close navigation"

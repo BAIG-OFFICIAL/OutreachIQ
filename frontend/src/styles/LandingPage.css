@@ -51,7 +51,7 @@
 .landing-brand .brand-name,
 .auth-brand .brand-name,
 .auth-mobile-brand .brand-name {
-  font-family: Manrope, Inter, sans-serif;
+  font-family: Fraunces, Inter, sans-serif;
   font-size: 20px;
   font-weight: 800;
   letter-spacing: -.7px;
@@ -139,14 +139,14 @@
   border-radius: 999px;
   background: rgba(255, 255, 255, .72);
   color: #5632c4;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
 }
 
 .landing-hero h1 {
   margin: 24px 0 22px;
   color: #181722;
-  font-family: Manrope, Inter, sans-serif;
+  font-family: Fraunces, Inter, sans-serif;
   font-size: clamp(58px, 6.2vw, 92px);
   font-weight: 800;
   letter-spacing: -5.8px;
@@ -207,7 +207,7 @@
   gap: 8px 18px;
   margin-top: 26px;
   color: #9290a3;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
 }
 
@@ -272,7 +272,7 @@
 
 .hero-webgl-label span {
   color: #69677b;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: .7px;
   text-transform: uppercase;
@@ -349,7 +349,7 @@
   border-radius: 999px;
   background: #e8e0fa;
   color: #5632c4;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -365,7 +365,7 @@
   align-items: center;
   gap: 7px;
   color: #69677b;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .hero-flow span svg {
@@ -381,7 +381,7 @@
 .hero-card-footer {
   padding-top: 15px;
   color: #69677b;
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .hero-card-footer span {
@@ -417,7 +417,7 @@
 .trust-grid span {
   grid-column: span 2;
   color: #9290a3;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 1px;
   text-align: center;
@@ -451,7 +451,7 @@
 .preview-copy h2 {
   margin: 14px 0 0;
   color: #181722;
-  font-family: Manrope, Inter, sans-serif;
+  font-family: Fraunces, Inter, sans-serif;
   font-size: clamp(42px, 5vw, 68px);
   letter-spacing: -3.6px;
   line-height: 1;
@@ -528,7 +528,7 @@
   top: 27px;
   right: 27px;
   color: #c2b4f4;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -595,7 +595,7 @@
   align-items: center;
   gap: 7px;
   color: #5632c4;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -649,7 +649,7 @@
 
 .workflow-number {
   color: #9290a3;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -861,7 +861,7 @@
   justify-content: space-between;
   border-top: 1px solid #e3e0f0;
   color: #9290a3;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .reveal {
@@ -957,7 +957,7 @@
   }
   .landing-actions .button {
     padding: 0 12px;
-    font-size: 11px;
+    font-size: 12px;
   }
   .landing-hero {
     padding: 45px 0 70px;
